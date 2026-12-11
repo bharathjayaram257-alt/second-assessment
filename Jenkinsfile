@@ -1,38 +1,56 @@
+
 pipeline {
     agent any
-    
-    
-    // Use tools Name configured in Jenkins
+
     tools {
         jdk 'JDK 25'
         maven 'Maven-3.10'
     }
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
 
     stages {
+
         stage('SCM Synchronization') {
             steps {
-                echo '📥 Pulling latest code changes from Git repository...'
+                echo 'Pulling latest code from GitHub...'
                 checkout scm
             }
         }
 
         stage('Static Verification') {
             steps {
-                echo '🔍 Checking Maven project layout rules...'
+                echo 'Validating Maven project...'
                 bat 'mvn validate'
             }
         }
 
         stage('Compilation & Automated Testing') {
             steps {
-                echo '⚙️ Compiling class layers and verifying test logic stability...'
+                echo 'Building and testing calculator...'
                 bat 'mvn clean package'
             }
+
             post {
                 always {
-                    echo '📊 Publishing Unit Test trends to Jenkins Dashboard...'
+                    echo 'Publishing Unit Test Results...'
                     junit '**/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo 'Performing SonarQube code analysis...'
+
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=second-assessment -Dsonar.projectName=second-assessment'
                 }
             }
         }
@@ -40,10 +58,11 @@ pipeline {
 
     post {
         success {
-            echo '✅ CI Pipeline completed flawlessly! Code stability confirmed.'
+            echo 'CI Pipeline completed successfully!'
         }
+
         failure {
-            echo '❌ CI Pipeline broken. Check console logs for build failures or breaking test regressions.'
+            echo 'CI Pipeline failed. Check console output.'
         }
     }
 }
