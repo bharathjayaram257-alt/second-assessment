@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -50,7 +49,7 @@ pipeline {
                 echo 'Performing SonarQube code analysis...'
 
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar -Dsonar.projectKey=second-assessment -Dsonar.projectName=second-assessment'
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar -Dsonar.projectKey=second-assessment -Dsonar.projectName=second-assessment'
                 }
             }
         }
